@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Itinerary Service – Dream Vacations · Keith Keller</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #F7F4EF;
+    color: #1A1A1A;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #1B2B3A;
+    color: #F7F4EF;
+    padding: 28px 24px 22px;
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #C9A84C;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: clamp(22px, 4vw, 34px);
+    font-weight: normal;
+    margin-bottom: 6px;
+  }
+  .header .sub { font-size: 13px; color: #A8B8C8; margin-bottom: 14px; }
+  .header-contact {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .header-contact a { color: #C9A84C; text-decoration: none; }
+  .bbb {
+    background: #003087;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1.5px;
+  }
+
+  /* ── Nav ── */
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    background: #1B2B3A;
+    border-top: 1px solid #2D3F50;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: #7A9AB5;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 5px 12px;
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .nav-btn.active { color: #C9A84C; border-bottom-color: #C9A84C; }
+
+  /* ── Views ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Container ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 36px 20px 60px; }
+  .container-narrow { max-width: 700px; margin: 0 auto; padding: 36px 20px 60px; }
+
+  /* ── Section Labels ── */
+  .section-eyebrow {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #C9A84C;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    text-align: center;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: normal;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 32px;
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── Tier Cards ── */
+  .tiers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  .tier-card {
+    background: #fff;
+    border: 1px solid #DDD;
+    border-radius: 4px;
+    padding: 24px 20px;
+    position: relative;
+  }
+  .tier-card.featured {
+    background: #1B2B3A;
+    color: #F7F4EF;
+    border: 2px solid #1B4965;
+  }
+  .tier-badge {
+    position: absolute;
+    top: -1px; right: 16px;
+    background: #1B4965;
+    color: #fff;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 0 0 3px 3px;
+  }
+  .tier-days { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .tier-name { font-size: 20px; font-weight: normal; margin-bottom: 4px; }
+  .tier-price { font-size: 32px; font-weight: bold; margin: 10px 0 4px; }
+  .tier-dest { font-size: 12px; color: #999; margin-bottom: 16px; }
+  .tier-card.featured .tier-dest { color: #7A9AB5; }
+  .tier-feature {
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+    line-height: 1.4;
+    color: #333;
+  }
+  .tier-card.featured .tier-feature {
+    border-bottom-color: rgba(255,255,255,0.1);
+    color: #C8D8E8;
+  }
+  .chk { margin-right: 5px; }
+
+  /* ── Group Grid ── */
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .group-card {
+    background: #fff;
+    border: 1px solid #DDD;
+    border-radius: 4px;
+    padding: 18px 16px;
+    position: relative;
+  }
+  .group-card.featured { background: #F0F4F8; border-color: #1B4965; }
+  .group-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #1B4965; margin-bottom: 3px; }
+  .group-size { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .group-addon { font-size: 24px; font-weight: bold; color: #1B2B3A; margin-bottom: 10px; }
+  .group-feature { font-size: 11px; padding: 3px 0; border-bottom: 1px solid rgba(0,0,0,0.06); color: #444; line-height: 1.4; }
+
+  /* ── Rebate Box ── */
+  .rebate-box {
+    background: #1B2B3A;
+    color: #F7F4EF;
+    border-radius: 4px;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .rebate-icon { font-size: 32px; flex-shrink: 0; }
+  .rebate-title { color: #C9A84C; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+  .rebate-text { font-size: 14px; line-height: 1.6; }
+
+  /* ── How It Works ── */
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .how-step {
+    text-align: center;
+    padding: 20px 14px;
+    background: #fff;
+    border: 1px solid #DDD;
+    border-radius: 4px;
+  }
+  .how-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #1B2B3A;
+    color: #C9A84C;
+    font-size: 16px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+  }
+  .how-title { font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+  .how-desc { font-size: 11px; color: #666; line-height: 1.5; }
+
+  /* ── FAQ ── */
+  .faq-item { border-bottom: 1px solid #DDD; }
+  .faq-q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 4px;
+    cursor: pointer;
+    font-size: 14px;
+    user-select: none;
+  }
+  .faq-q:hover { color: #1B4965; }
+  .faq-icon { color: #C9A84C; font-size: 18px; margin-left: 12px; flex-shrink: 0; }
+  .faq-a { padding: 0 4px 16px; font-size: 13px; color: #555; line-height: 1.7; display: none; }
+  .faq-a.open { display: block; }
+
+  .divider { border: none; border-top: 1px solid #DDD; margin: 40px 0 36px; }
+
+  .start-btn {
+    display: block;
+    margin: 0 auto;
+    background: #C9A84C;
+    color: #1B2B3A;
+    border: none;
+    padding: 16px 52px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    font-family: inherit;
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  .start-btn:hover { background: #B8972E; }
+
+  /* ── Progress Bar ── */
+  .progress-bar {
+    display: flex;
+    background: #F0EDE8;
+    border-bottom: 1px solid #DDD;
+  }
+  .prog-step {
+    flex: 1;
+    text-align: center;
+    padding: 11px 4px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #AAA;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+  }
+  .prog-step.active { color: #C9A84C; border-bottom-color: #C9A84C; }
+  .prog-step.done { color: #1B2B3A; border-bottom-color: #1B2B3A; }
+
+  /* ── Form Card ── */
+  .form-card {
+    background: #fff;
+    border: 1px solid #DDD;
+    border-radius: 4px;
+    padding: 32px 28px;
+  }
+  .form-card h2 { font-size: 20px; font-weight: normal; margin-bottom: 4px; }
+  .form-card .step-sub { font-size: 13px; color: #777; margin-bottom: 24px; }
+
+  /* ── Fields ── */
+  .field { margin-top: 18px; }
+  .field-group { margin-top: 24px; padding-top: 20px; border-top: 1px solid #F0EDE8; }
+  .field-group-title {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #C9A84C;
+    margin-bottom: 4px;
+  }
+  .field-group-sub { font-size: 12px; color: #888; margin-bottom: 12px; }
+
+  label.lbl {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 6px;
+  }
+  .req { color: #C0392B; margin-left: 2px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #CCC;
+    border-radius: 3px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #FAFAFA;
+    color: #1A1A1A;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #1B2B3A;
+    background: #fff;
+  }
+  input.err, select.err, textarea.err { border-color: #C0392B; }
+  .err-msg { color: #C0392B; font-size: 11px; margin-top: 3px; display: none; }
+  .err-msg.show { display: block; }
+  textarea { min-height: 80px; resize: vertical; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row2, .row3 { grid-template-columns: 1fr; } }
+
+  /* ── Package Selector ── */
+  .pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 6px;
+  }
+  @media (max-width: 480px) { .pkg-grid { grid-template-columns: 1fr; } }
+  .pkg-opt {
+    border: 1px solid #DDD;
+    border-radius: 4px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    background: #FAFAFA;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .pkg-opt:hover { border-color: #AAA; }
+  .pkg-opt.sel-explorer { border: 2px solid #2D6A4F; background: #2D6A4F12; }
+  .pkg-opt.sel-voyager  { border: 2px solid #1B4965; background: #1B496512; }
+  .pkg-opt.sel-grand    { border: 2px solid #6B3FA0; background: #6B3FA012; }
+  .pkg-opt input { display: none; }
+  .pkg-days-lbl { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #888; margin-bottom: 3px; }
+  .pkg-name-lbl { font-size: 14px; font-weight: bold; margin-bottom: 3px; }
+  .pkg-price-lbl { font-size: 20px; font-weight: bold; }
+  .explorer-color { color: #2D6A4F; }
+  .voyager-color  { color: #1B4965; }
+  .grand-color    { color: #6B3FA0; }
+  .pkg-desc-lbl { font-size: 10px; color: #888; margin-top: 3px; }
+  .pop-tag {
+    position: absolute;
+    top: -1px; right: 8px;
+    background: #1B4965;
+    color: #fff;
+    font-size: 7px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 0 0 3px 3px;
+  }
+
+  /* ── Radio Buttons ── */
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .radio-opt {
+    border: 1px solid #CCC;
+    border-radius: 3px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    background: #FAFAFA;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .radio-opt input { margin: 0; flex-shrink: 0; }
+  .radio-opt:hover { border-color: #1B2B3A; }
+  .radio-opt.selected { border-color: #1B2B3A; background: #1B2B3A0D; font-weight: bold; }
+
+  /* ── Interest Tags ── */
+  .interest-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .int-tag {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid #CCC;
+    background: #FAFAFA;
+    color: #444;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .int-tag.selected { background: #1B2B3A; color: #F7F4EF; border-color: #1B2B3A; }
+
+  /* ── Toggle ── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #CCC;
+    border-radius: 4px;
+    cursor: pointer;
+    background: #FAFAFA;
+    margin-top: 10px;
+    user-select: none;
+    transition: all 0.2s;
+  }
+  .toggle-row.on { border-color: #1B2B3A; background: #1B2B3A0D; }
+  .tog-sw {
+    width: 38px; height: 22px;
+    border-radius: 11px;
+    background: #CCC;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .tog-sw.on { background: #1B2B3A; }
+  .tog-knob {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left 0.2s;
+  }
+  .tog-sw.on .tog-knob { left: 19px; }
+  .tog-main { font-size: 13px; font-weight: bold; color: #444; }
+  .toggle-row.on .tog-main { color: #1B2B3A; }
+  .tog-sub { font-size: 11px; color: #888; margin-top: 2px; }
+  .hidden-field { display: none; }
+  .hidden-field.show { display: block; }
+  .addon-note { font-size: 12px; color: #1B4965; margin-top: 5px; font-style: italic; }
+
+  /* ── Summary ── */
+  .summary-box {
+    background: #F7F4EF;
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+  .sum-head { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #888; margin-bottom: 12px; }
+  .sum-row { margin-bottom: 9px; padding-bottom: 9px; border-bottom: 1px solid #E5E2DC; }
+  .sum-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .sum-lbl { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #888; margin-bottom: 2px; }
+  .sum-val { font-size: 13px; line-height: 1.5; }
+  .sum-total-val { font-size: 22px; font-weight: bold; color: #1B2B3A; }
+  .sum-credit-val { font-size: 12px; color: #2D6A4F; margin-top: 2px; }
+
+  /* ── Rebate note in form ── */
+  .rebate-note-sm {
+    background: #FFF8E7;
+    border: 1px solid #F0D890;
+    border-radius: 3px;
+    padding: 11px 14px;
+    font-size: 12px;
+    color: #6B5500;
+    line-height: 1.6;
+    margin-top: 16px;
+  }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; justify-content: space-between; margin-top: 28px; gap: 12px; }
+  .btn-primary {
+    background: #C9A84C;
+    color: #1B2B3A;
+    border: none;
+    padding: 13px 34px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    font-family: inherit;
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #B8972E; }
+  .btn-secondary {
+    background: none;
+    color: #555;
+    border: 1px solid #CCC;
+    padding: 13px 22px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 2px;
+    font-family: inherit;
+  }
+
+  /* ── Form Steps ── */
+  .fstep { display: none; }
+  .fstep.active { display: block; }
+
+  /* ── Success ── */
+  .success-wrap { text-align: center; padding: 44px 24px; }
+  .success-icon { font-size: 52px; margin-bottom: 16px; }
+  .success-title { font-size: 24px; font-weight: normal; margin-bottom: 12px; }
+  .success-text { font-size: 14px; color: #555; line-height: 1.7; margin-bottom: 20px; }
+  .success-price-box { background: #F7F4EF; border-radius: 4px; padding: 16px 22px; display: inline-block; margin-bottom: 20px; }
+  .sptotal { font-size: 26px; font-weight: bold; color: #1B2B3A; }
+  .spcredit { font-size: 12px; color: #2D6A4F; margin-top: 4px; }
+
+  /* ── Footer ── */
+  .footer {
+    background: #1B2B3A;
+    color: #7A9AB5;
+    text-align: center;
+    padding: 22px 24px;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .footer .brand { color: #F7F4EF; font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+  .footer a { color: #C9A84C; text-decoration: none; }
+  .footer .legal { font-size: 10px; color: #4A6070; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     HEADER
+══════════════════════════════════ -->
+<div class="header">
+  <div class="eyebrow">Dream Vacations · Keith Keller</div>
+  <h1>Bespoke Itinerary Service</h1>
+  <p class="sub">Hand-crafted day-by-day travel plans · Delivered within 48 hours</p>
+  <div class="header-contact">
+    <a href="mailto:kkeller@dreamvacations.com">✉ kkeller@dreamvacations.com</a>
+    <span style="color:#2D3F50;">|</span>
+    <span class="bbb">BBB A+</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     NAV
+══════════════════════════════════ -->
+<div class="nav">
+  <button class="nav-btn active" id="nav-menu" onclick="showView('menu')">Our Packages</button>
+  <button class="nav-btn" id="nav-form" onclick="showView('form')">Request Itinerary</button>
+</div>
+
+<!-- ══════════════════════════════════
+     VIEW: MENU
+══════════════════════════════════ -->
+<div class="view active" id="view-menu">
+  <div class="container">
+
+    <!-- Intro -->
+    <p class="section-eyebrow">Custom Travel Planning</p>
+    <h2 class="section-title">Your Journey, Perfectly Mapped</h2>
+    <p class="section-sub">Stop spending hours buried in travel blogs and conflicting reviews. Tell us where you want to go and what matters to you — we'll build a polished, day-by-day itinerary tailored to your pace, interests, budget, and group. Delivered within 48 hours.</p>
+
+    <!-- Tiers -->
+    <div class="tiers-grid">
+      <div class="tier-card">
+        <div class="tier-days" style="color:#2D6A4F;">3–5 Days</div>
+        <div class="tier-name">Explorer</div>
+        <div class="tier-price">$99</div>
+        <div class="tier-dest">1 destination</div>
+        <div class="tier-feature"><span class="chk" style="color:#2D6A4F;">✓</span>Day-by-day schedule</div>
+        <div class="tier-feature"><span class="chk" style="color:#2D6A4F;">✓</span>Hotel category & neighborhood guidance</div>
+        <div class="tier-feature"><span class="chk" style="color:#2D6A4F;">✓</span>Restaurant recommendations</div>
+        <div class="tier-feature"><span class="chk" style="color:#2D6A4F;">✓</span>Must-see attractions & activities</div>
+        <div class="tier-feature"><span class="chk" style="color:#2D6A4F;">✓</span>Local tips & cultural notes</div>
+        <div class="tier-feature"><span class="chk" style="color:#2D6A4F;">✓</span>One revision included</div>
+      </div>
+      <div class="tier-card featured">
+        <div class="tier-badge">Most Popular</div>
+        <div class="tier-days" style="color:#C9A84C;">6–10 Days</div>
+        <div class="tier-name">Voyager</div>
+        <div class="tier-price">$199</div>
+        <div class="tier-dest">1–2 countries</div>
+        <div class="tier-feature"><span class="chk" style="color:#C9A84C;">✓</span>Everything in Explorer</div>
+        <div class="tier-feature"><span class="chk" style="color:#C9A84C;">✓</span>Multi-city routing & pacing</div>
+        <div class="tier-feature"><span class="chk" style="color:#C9A84C;">✓</span>Transportation between cities</div>
+        <div class="tier-feature"><span class="chk" style="color:#C9A84C;">✓</span>Free day & flex time suggestions</div>
+        <div class="tier-feature"><span class="chk" style="color:#C9A84C;">✓</span>Paid tour & experience callouts</div>
+        <div class="tier-feature"><span class="chk" style="color:#C9A84C;">✓</span>Two revisions included</div>
+      </div>
+      <div class="tier-card">
+        <div class="tier-days" style="color:#6B3FA0;">11–21+ Days</div>
+        <div class="tier-name">Grand Tour</div>
+        <div class="tier-price">$349</div>
+        <div class="tier-dest">Multi-country</div>
+        <div class="tier-feature"><span class="chk" style="color:#6B3FA0;">✓</span>Everything in Voyager</div>
+        <div class="tier-feature"><span class="chk" style="color:#6B3FA0;">✓</span>Complex logistics & routing</div>
+        <div class="tier-feature"><span class="chk" style="color:#6B3FA0;">✓</span>Accessibility & mobility notes</div>
+        <div class="tier-feature"><span class="chk" style="color:#6B3FA0;">✓</span>Visa & entry requirement flags</div>
+        <div class="tier-feature"><span class="chk" style="color:#6B3FA0;">✓</span>Packing guidance by destination</div>
+        <div class="tier-feature"><span class="chk" style="color:#6B3FA0;">✓</span>Three revisions included</div>
+      </div>
+    </div>
+
+    <!-- Rebate -->
+    <div class="rebate-box">
+      <div class="rebate-icon">✈️</div>
+      <div>
+        <div class="rebate-title">Book With Us & Save</div>
+        <p class="rebate-text">When you book your trip through Dream Vacations, <strong>50% of your itinerary fee is credited toward your booking</strong> — so your custom planning essentially pays for itself. Credit valid for 90 days from delivery.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Group Pricing -->
+    <p class="section-eyebrow">Traveling Together</p>
+    <h2 class="section-title">Group Itinerary Add-Ons</h2>
+    <p class="section-sub">Groups of 5 or more require extra coordination, pacing, and logistics. Add a group tier to any individual package.</p>
+
+    <div class="group-grid">
+      <div class="group-card">
+        <div class="group-label">Small Group</div>
+        <div class="group-size">5–9 travelers</div>
+        <div class="group-addon">+$100</div>
+        <div class="group-feature"><span style="color:#2D6A4F;">✓</span> Rooming list suggestions</div>
+        <div class="group-feature"><span style="color:#2D6A4F;">✓</span> Group dining coordination</div>
+        <div class="group-feature"><span style="color:#2D6A4F;">✓</span> Shared transfer routing</div>
+      </div>
+      <div class="group-card featured">
+        <div class="group-label" style="color:#1B4965;">Mid Group · Most Common</div>
+        <div class="group-size">10–19 travelers</div>
+        <div class="group-addon">+$175</div>
+        <div class="group-feature"><span style="color:#1B4965;">✓</span> Everything in Small Group</div>
+        <div class="group-feature"><span style="color:#1B4965;">✓</span> Pace & rest-stop planning</div>
+        <div class="group-feature"><span style="color:#1B4965;">✓</span> Subgroup activity options</div>
+        <div class="group-feature"><span style="color:#1B4965;">✓</span> Group leader briefing notes</div>
+      </div>
+      <div class="group-card">
+        <div class="group-label" style="color:#6B3FA0;">Large Group</div>
+        <div class="group-size">20+ travelers</div>
+        <div class="group-addon">+$250</div>
+        <div class="group-feature"><span style="color:#6B3FA0;">✓</span> Everything in Mid Group</div>
+        <div class="group-feature"><span style="color:#6B3FA0;">✓</span> Full logistics brief</div>
+        <div class="group-feature"><span style="color:#6B3FA0;">✓</span> Vendor contact list</div>
+        <div class="group-feature"><span style="color:#6B3FA0;">✓</span> Custom planning call</div>
+      </div>
+    </div>
+
+    <div style="background:#FFF8E7;border:1px solid #F0D890;border-radius:4px;padding:13px 18px;font-size:13px;color:#6B5500;line-height:1.6;margin-bottom:40px;">
+      💡 <strong>Example:</strong> A group of 12 on a 9-day European trip would choose <em>Voyager</em> ($199) + <em>Mid Group</em> add-on (+$175) = <strong>$374 total</strong>, with up to <strong>$187 back</strong> as a booking credit.
+    </div>
+
+    <hr class="divider">
+
+    <!-- How It Works -->
+    <p class="section-eyebrow">The Process</p>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub" style="margin-bottom:24px;">Simple, fast, and designed so you never have to chase down details.</p>
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-title">Fill Out the Form</div>
+        <div class="how-desc">Tell us everything about your trip — destination, travelers, interests, budget, and logistics. The more detail, the better your itinerary.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-title">We Get to Work</div>
+        <div class="how-desc">Keith personally builds your custom day-by-day plan using expert destination knowledge and your exact preferences.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-title">Receive in 48 Hours</div>
+        <div class="how-desc">You receive a polished itinerary PDF along with a secure payment link. Review, request revisions if needed, then pay.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-title">Travel Your Way</div>
+        <div class="how-desc">Use the itinerary yourself, hand it to any agent, or book through us and get 50% of your fee back as a credit.</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- FAQ -->
+    <p class="section-eyebrow" style="margin-bottom:8px;">Questions & Answers</p>
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <p class="section-sub" style="margin-bottom:28px;">Everything you need to know before requesting your itinerary.</p>
+
+    <div style="max-width:660px;margin:0 auto 44px;">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>What exactly do I receive?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">A polished PDF with a day-by-day schedule, hotel neighborhood guidance, restaurant recommendations, must-see attractions, transportation between stops, paid tour callouts, local tips, and any special notes relevant to your group — mobility needs, family-friendly alternatives, dietary accommodations, and more.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>How long does delivery take?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">Standard delivery is within 48 hours of receiving your completed request form. Rush delivery (24 hours) may be available for an additional fee — contact us to ask.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>How does the 50% booking rebate work?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">If you book your trip through Dream Vacations within 90 days of receiving your itinerary, 50% of your itinerary fee is applied as a credit toward your booking. For example, a $199 Voyager itinerary earns you a $99.50 credit — applied at time of booking and cannot be combined with other promotions.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Can I use this itinerary and book everything myself?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">Absolutely. The itinerary is yours to keep and use however you like — book directly, hand it to another agent, or bring it back to us. No restrictions.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>What if I want changes after I receive it?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">Each package includes a set number of revisions (1 for Explorer, 2 for Voyager, 3 for Grand Tour). Minor clarifications are always free. A revision means meaningful structural changes like swapping a city or reordering the trip flow.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Do you include flights?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">Itineraries focus on the land portion — hotels, dining, activities, ground transportation, and routing. We note suggested arrival and departure windows, but flight booking is a separate service we're happy to assist with if you choose to book through us.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>When do I pay?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">Payment is collected after you receive and review your itinerary. We'll send a secure payment link along with your completed plan. No upfront payment is required to submit a request.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>What is your refund policy?</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">We stand behind our work. If your itinerary doesn't reflect the preferences you provided, we'll make it right through revisions. Refunds are not offered once the itinerary has been delivered, but we'll always work with you to ensure you're happy with the final result.</div>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="showView('form')">Request Your Itinerary →</button>
+
+  </div>
+</div><!-- end view-menu -->
+
+
+<!-- ══════════════════════════════════
+     VIEW: FORM
+══════════════════════════════════ -->
+<div class="view" id="view-form">
+
+  <!-- Progress Bar -->
+  <div class="progress-bar">
+    <div class="prog-step active" id="prog-0">Trip Basics</div>
+    <div class="prog-step" id="prog-1">Your Group</div>
+    <div class="prog-step" id="prog-2">Style & Logistics</div>
+    <div class="prog-step" id="prog-3">Dining & Interests</div>
+    <div class="prog-step" id="prog-4">Confirm</div>
+  </div>
+
+  <div class="container-narrow">
+    <div class="form-card">
+
+      <form id="itinerary-form" action="https://formspree.io/f/mojoknjo" method="POST">
+
+        <!-- Hidden / computed fields -->
+        <input type="hidden" name="_subject" value="New Custom Itinerary Request – Dream Vacations · Keith Keller">
+        <input type="hidden" name="_replyto" id="h-replyto">
+        <input type="hidden" name="Selected Package" id="h-package">
+        <input type="hidden" name="Group Add-On" id="h-group-addon">
+        <input type="hidden" name="Total Price" id="h-total">
+        <input type="hidden" name="Selected Interests" id="h-interests">
+        <input type="hidden" name="Trip Purpose" id="h-purpose">
+        <input type="hidden" name="Transportation Mode" id="h-transport">
+
+        <!-- ══════════════════
+             STEP 1: TRIP BASICS
+        ══════════════════ -->
+        <div class="fstep active" id="fs-0">
+          <h2>Where are you headed?</h2>
+          <p class="step-sub">Tell us the destination and dates so we can match the right package.</p>
+
+          <div class="field">
+            <label class="lbl">Destination(s) <span class="req">*</span></label>
+            <input type="text" name="Destination" id="f-dest" placeholder="e.g. Portugal, or Paris & Rome & Barcelona">
+            <div class="err-msg" id="e-dest">Please enter your destination.</div>
+          </div>
+
+          <div class="field row2">
+            <div>
+              <label class="lbl">Departure Date <span class="req">*</span></label>
+              <input type="date" name="Departure Date" id="f-dep">
+              <div class="err-msg" id="e-dep">Please select a date.</div>
+            </div>
+            <div>
+              <label class="lbl">Return Date</label>
+              <input type="date" name="Return Date" id="f-ret">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Date Flexibility</label>
+            <select name="Date Flexibility">
+              <option value="">Select one</option>
+              <option>Fixed — dates are set</option>
+              <option>± 3 days flexible</option>
+              <option>± 1 week flexible</option>
+              <option>Very flexible — open to suggestions</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="lbl">What is the main purpose of this trip? <span class="req">*</span></label>
+            <div class="radio-grid" id="rg-purpose">
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Honeymoon / Romance"> Honeymoon / Romance</label>
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Anniversary / Milestone"> Anniversary / Milestone</label>
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Family Vacation"> Family Vacation</label>
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Friends / Group Trip"> Friends / Group Trip</label>
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Solo Adventure"> Solo Adventure</label>
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Bucket List Trip"> Bucket List Trip</label>
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Business + Leisure"> Business + Leisure</label>
+              <label class="radio-opt"><input type="radio" name="_purpose" value="Retirement Celebration"> Retirement Celebration</label>
+            </div>
+            <div class="err-msg" id="e-purpose">Please select a trip purpose.</div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Have you visited this destination before?</label>
+            <select name="Prior Visit">
+              <option value="">Select one</option>
+              <option>No — first time</option>
+              <option>Yes — once before</option>
+              <option>Yes — multiple times</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Select Your Package <span class="req">*</span></label>
+            <div class="err-msg" id="e-pkg">Please select a package.</div>
+            <div class="pkg-grid">
+              <div class="pkg-opt" id="po-explorer" onclick="selPkg('Explorer','$99',99,'po-explorer','sel-explorer')">
+                <input type="radio" name="_pkg" value="Explorer">
+                <div class="pkg-days-lbl">3–5 Days</div>
+                <div class="pkg-name-lbl">Explorer</div>
+                <div class="pkg-price-lbl explorer-color">$99</div>
+                <div class="pkg-desc-lbl">1 destination</div>
+              </div>
+              <div class="pkg-opt" id="po-voyager" onclick="selPkg('Voyager','$199',199,'po-voyager','sel-voyager')">
+                <span class="pop-tag">Most Popular</span>
+                <input type="radio" name="_pkg" value="Voyager">
+                <div class="pkg-days-lbl">6–10 Days</div>
+                <div class="pkg-name-lbl">Voyager</div>
+                <div class="pkg-price-lbl voyager-color">$199</div>
+                <div class="pkg-desc-lbl">1–2 countries</div>
+              </div>
+              <div class="pkg-opt" id="po-grand" onclick="selPkg('Grand Tour','$349',349,'po-grand','sel-grand')">
+                <input type="radio" name="_pkg" value="Grand Tour">
+                <div class="pkg-days-lbl">11–21+ Days</div>
+                <div class="pkg-name-lbl">Grand Tour</div>
+                <div class="pkg-price-lbl grand-color">$349</div>
+                <div class="pkg-desc-lbl">Multi-country</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <div></div>
+            <button type="button" class="btn-primary" onclick="nextFs(0)">Next →</button>
+          </div>
+        </div>
+
+        <!-- ══════════════════
+             STEP 2: YOUR GROUP
+        ══════════════════ -->
+        <div class="fstep" id="fs-1">
+          <h2>Who's traveling?</h2>
+          <p class="step-sub">Group composition shapes everything — pacing, dining, activities, and logistics.</p>
+
+          <div class="field row2">
+            <div>
+              <label class="lbl">Number of Adults</label>
+              <select name="Number of Adults">
+                <option>1</option><option selected>2</option><option>3</option><option>4</option>
+                <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10+</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Children (under 18)</label>
+              <select name="Number of Children" id="f-children" onchange="toggleChildAges()">
+                <option value="">None</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field hidden-field" id="child-ages">
+            <label class="lbl">Children's Ages</label>
+            <input type="text" name="Children Ages" placeholder="e.g. 5, 9, 14">
+          </div>
+
+          <div class="field">
+            <label class="lbl">Age Range of Adult Travelers</label>
+            <select name="Traveler Age Range">
+              <option value="">Select one</option>
+              <option>20s</option>
+              <option>30s</option>
+              <option>40s</option>
+              <option>50s</option>
+              <option>60s</option>
+              <option>70s+</option>
+              <option>Mixed ages</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Mobility or Accessibility Needs</label>
+            <select name="Mobility Needs">
+              <option value="">None</option>
+              <option>Prefers minimal walking / easy terrain</option>
+              <option>Wheelchair accessible required</option>
+              <option>Limited stairs only</option>
+              <option>Uses walking aid or cane</option>
+              <option>Other (describe in notes below)</option>
+            </select>
+          </div>
+
+          <!-- Group Toggle -->
+          <div class="toggle-row" id="grp-toggle" onclick="toggleGroup()">
+            <div class="tog-sw" id="grp-sw"><div class="tog-knob"></div></div>
+            <div>
+              <div class="tog-main">This is a group trip (5+ travelers)</div>
+              <div class="tog-sub">Enables group add-on pricing and coordination features</div>
+            </div>
+          </div>
+
+          <div class="hidden-field" id="grp-fields">
+            <div class="field">
+              <label class="lbl">Total Number of Travelers</label>
+              <input type="number" name="Total Group Size" id="f-grpsize" min="5" placeholder="e.g. 12" oninput="updateGroupAddon()">
+              <div class="addon-note" id="grp-note"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Any special occasions or context for this trip?</label>
+            <input type="text" name="Special Occasion" placeholder="e.g. 25th anniversary, mom's 70th birthday, graduation trip">
+          </div>
+
+          <div class="field">
+            <label class="lbl">Anything that hasn't worked on a past trip?</label>
+            <input type="text" name="Past Trip Issues" placeholder="e.g. too much time in transit, over-scheduled, bad hotel locations">
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" onclick="prevFs(1)">← Back</button>
+            <button type="button" class="btn-primary" onclick="nextFs(1)">Next →</button>
+          </div>
+        </div>
+
+        <!-- ══════════════════
+             STEP 3: STYLE & LOGISTICS
+        ══════════════════ -->
+        <div class="fstep" id="fs-2">
+          <h2>Style & logistics</h2>
+          <p class="step-sub">How you want to travel is just as important as where.</p>
+
+          <div class="field">
+            <label class="lbl">Overall Trip Goal</label>
+            <select name="Trip Goal">
+              <option value="">Select one</option>
+              <option>Deep relaxation — minimal plans, maximum downtime</option>
+              <option>Cultural immersion — get into local life and history</option>
+              <option>Pure adventure — active, outdoors, off the beaten path</option>
+              <option>Balance — mix of sightseeing, relaxation, and fun</option>
+              <option>Luxury experience — top-tier everything</option>
+              <option>See as much as possible — pack it in</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Travel Pace</label>
+            <select name="Travel Pace">
+              <option value="">Select one</option>
+              <option>Relaxed — 1 to 2 activities per day, lots of breathing room</option>
+              <option>Moderate — 2 to 3 activities, some downtime built in</option>
+              <option>Active — full days, maximize every hour</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Accommodation Style</label>
+            <select name="Accommodation Style">
+              <option value="">Select one</option>
+              <option>Budget / Hostel</option>
+              <option>3-star / Comfortable</option>
+              <option>4-star / Upscale</option>
+              <option>5-star / Luxury</option>
+              <option>Boutique / Character properties</option>
+              <option>Mix — comfortable base, splurge occasionally</option>
+            </select>
+          </div>
+
+          <div class="field row2">
+            <div>
+              <label class="lbl">Daily Hotel Budget Per Room</label>
+              <select name="Hotel Budget Per Night">
+                <option value="">Select one</option>
+                <option>Under $100</option>
+                <option>$100–$175</option>
+                <option>$175–$300</option>
+                <option>$300–$500</option>
+                <option>$500+</option>
+                <option>No limit</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Daily Activity Budget Per Person</label>
+              <select name="Activity Budget Per Person">
+                <option value="">Select one</option>
+                <option>Under $50</option>
+                <option>$50–$100</option>
+                <option>$100–$200</option>
+                <option>$200+</option>
+                <option>No limit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-title">Logistics</div>
+            <div class="field-group-sub">Knowing how you're getting around shapes the entire routing of your itinerary.</div>
+
+            <div class="field">
+              <label class="lbl">Primary Transportation Mode <span class="req">*</span></label>
+              <div class="radio-grid" id="rg-transport">
+                <label class="radio-opt"><input type="radio" name="_transport" value="Rental Car"> Rental Car</label>
+                <label class="radio-opt"><input type="radio" name="_transport" value="Public Transit"> Public Transit</label>
+                <label class="radio-opt"><input type="radio" name="_transport" value="Private Transfers"> Private Transfers</label>
+                <label class="radio-opt"><input type="radio" name="_transport" value="Guided Tours"> Guided Tours</label>
+                <label class="radio-opt"><input type="radio" name="_transport" value="Train / Rail Pass"> Train / Rail Pass</label>
+                <label class="radio-opt"><input type="radio" name="_transport" value="Mix / Unsure"> Mix / Unsure</label>
+              </div>
+              <div class="err-msg" id="e-transport">Please select a transportation mode.</div>
+            </div>
+
+            <div class="field">
+              <label class="lbl">Are flights already booked?</label>
+              <select name="Flights Booked">
+                <option value="">Select one</option>
+                <option>Yes — flights are confirmed</option>
+                <option>No — need routing suggestions for arrival / departure cities</option>
+                <option>Partially — some legs booked</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="lbl">Any hotels already booked?</label>
+              <select name="Hotels Pre-Booked">
+                <option value="">None — fully open</option>
+                <option>Yes — some nights already booked (note in comments)</option>
+                <option>Yes — fully booked, just need activities & dining</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="lbl">Do you want free / unplanned days built into the itinerary?</label>
+              <select name="Free Days Preference">
+                <option value="">Select one</option>
+                <option>Yes — I want breathing room and flexibility</option>
+                <option>No — I want every day filled with suggestions</option>
+                <option>Maybe — suggest them where they make sense</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="lbl">Are paid tours and experiences okay?</label>
+              <select name="Paid Tours OK">
+                <option value="">Select one</option>
+                <option>Yes — flag great paid experiences where relevant</option>
+                <option>Prefer self-guided — minimize paid tours</option>
+                <option>Mix — only suggest them for truly special experiences</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Any must-see or bucket list items for this specific trip?</label>
+            <textarea name="Must See Items" placeholder="e.g. Amalfi Coast drive, cooking class in Florence, sunrise at Angkor Wat, specific restaurant or winery..."></textarea>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Anything you want to avoid on this trip?</label>
+            <textarea name="Avoid" placeholder="e.g. tourist traps, long bus rides, crowded sites, strenuous hikes, museums, nightlife..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" onclick="prevFs(2)">← Back</button>
+            <button type="button" class="btn-primary" onclick="nextFs(2)">Next →</button>
+          </div>
+        </div>
+
+        <!-- ══════════════════
+             STEP 4: DINING & INTERESTS
+        ══════════════════ -->
+        <div class="fstep" id="fs-3">
+          <h2>Dining & interests</h2>
+          <p class="step-sub">This is where the itinerary gets personal. The more specific you are, the better.</p>
+
+          <div class="field">
+            <label class="lbl">Dining Style</label>
+            <select name="Dining Style">
+              <option value="">Select one</option>
+              <option>Local & casual — hole-in-the-wall spots, street food, markets</option>
+              <option>Mid-range — solid restaurants, some ambiance</option>
+              <option>Upscale — nice restaurants most nights</option>
+              <option>Fine dining — special meals, reservations, experiences</option>
+              <option>Mix — casual most nights, splurge occasionally</option>
+            </select>
+          </div>
+
+          <div class="field row2">
+            <div>
+              <label class="lbl">Dining Budget Per Person Per Meal</label>
+              <select name="Dining Budget Per Meal">
+                <option value="">Select one</option>
+                <option>Under $20</option>
+                <option>$20–$50</option>
+                <option>$50–$100</option>
+                <option>$100+</option>
+                <option>Varies — mix it up</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">How important is food to this trip?</label>
+              <select name="Food Importance">
+                <option value="">Select one</option>
+                <option>Very — it's a highlight</option>
+                <option>Moderate — we enjoy good food</option>
+                <option>Low — fuel only, keep it simple</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Dietary Restrictions or Allergies</label>
+            <input type="text" name="Dietary Restrictions" placeholder="e.g. vegetarian, gluten-free, nut allergy, kosher, halal — or none">
+          </div>
+
+          <div class="field">
+            <label class="lbl">Do you want specific restaurant names flagged?</label>
+            <select name="Restaurant Specificity">
+              <option value="">Select one</option>
+              <option>Yes — name specific restaurants and flag reservation needs</option>
+              <option>General guidance is fine — neighborhood and type only</option>
+              <option>Both — specifics for special meals, general for everyday</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Interests — Select All That Apply</label>
+            <div class="interest-grid">
+              <span class="int-tag" onclick="toggleInt(this)">History & Culture</span>
+              <span class="int-tag" onclick="toggleInt(this)">Food & Wine</span>
+              <span class="int-tag" onclick="toggleInt(this)">Outdoor & Adventure</span>
+              <span class="int-tag" onclick="toggleInt(this)">Art & Museums</span>
+              <span class="int-tag" onclick="toggleInt(this)">Architecture</span>
+              <span class="int-tag" onclick="toggleInt(this)">Local Markets</span>
+              <span class="int-tag" onclick="toggleInt(this)">Beach & Relaxation</span>
+              <span class="int-tag" onclick="toggleInt(this)">Wildlife & Nature</span>
+              <span class="int-tag" onclick="toggleInt(this)">Nightlife & Entertainment</span>
+              <span class="int-tag" onclick="toggleInt(this)">Shopping</span>
+              <span class="int-tag" onclick="toggleInt(this)">Religious & Sacred Sites</span>
+              <span class="int-tag" onclick="toggleInt(this)">Photography</span>
+              <span class="int-tag" onclick="toggleInt(this)">Cooking Classes</span>
+              <span class="int-tag" onclick="toggleInt(this)">Wine & Spirits</span>
+              <span class="int-tag" onclick="toggleInt(this)">Hiking & Trekking</span>
+              <span class="int-tag" onclick="toggleInt(this)">Water Sports</span>
+              <span class="int-tag" onclick="toggleInt(this)">Cycling</span>
+              <span class="int-tag" onclick="toggleInt(this)">Wellness & Spa</span>
+              <span class="int-tag" onclick="toggleInt(this)">Theatre & Live Music</span>
+              <span class="int-tag" onclick="toggleInt(this)">Sports Events</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Anything else that would help us build the perfect itinerary?</label>
+            <textarea name="Additional Notes" placeholder="Surprises welcome? Traveling for a specific event? Health considerations? Hotels already booked? Notes on pre-booked flights or anything else we should know..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" onclick="prevFs(3)">← Back</button>
+            <button type="button" class="btn-primary" onclick="nextFs(3)">Next →</button>
+          </div>
+        </div>
+
+        <!-- ══════════════════
+             STEP 5: CONFIRM
+        ══════════════════ -->
+        <div class="fstep" id="fs-4">
+          <h2>Almost there</h2>
+          <p class="step-sub">Review your order and enter your contact details.</p>
+
+          <div class="summary-box">
+            <div class="sum-head">Order Summary</div>
+            <div class="sum-row">
+              <div class="sum-lbl">Destination</div>
+              <div class="sum-val" id="s-dest">—</div>
+            </div>
+            <div class="sum-row">
+              <div class="sum-lbl">Travel Dates</div>
+              <div class="sum-val" id="s-dates">—</div>
+            </div>
+            <div class="sum-row">
+              <div class="sum-lbl">Package</div>
+              <div class="sum-val" id="s-pkg">—</div>
+            </div>
+            <div class="sum-row">
+              <div class="sum-lbl">Total</div>
+              <div class="sum-total-val" id="s-total">—</div>
+              <div class="sum-credit-val" id="s-credit"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Your Full Name <span class="req">*</span></label>
+            <input type="text" name="Name" id="f-name" placeholder="Full name">
+            <div class="err-msg" id="e-name">Please enter your name.</div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Email Address <span class="req">*</span></label>
+            <input type="email" name="Email" id="f-email" placeholder="you@email.com" oninput="document.getElementById('h-replyto').value=this.value">
+            <div class="err-msg" id="e-email">Please enter a valid email.</div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">Phone Number</label>
+            <input type="tel" name="Phone" placeholder="Best number to reach you (optional)">
+          </div>
+
+          <div class="field">
+            <label class="lbl">Preferred Contact Method</label>
+            <select name="Preferred Contact">
+              <option value="">No preference</option>
+              <option>Email</option>
+              <option>Phone call</option>
+              <option>Text message</option>
+            </select>
+          </div>
+
+          <div class="rebate-note-sm">
+            ✈️ <strong>Booking Credit Reminder:</strong> Book through Dream Vacations within 90 days and receive 50% of your itinerary fee as a booking credit. No upfront payment required — we'll send a secure payment link with your completed itinerary.
+          </div>
+
+          <div style="font-size:11px;color:#888;margin-top:14px;line-height:1.6;">
+            By submitting, you agree to be contacted about your itinerary request. Payment is collected upon delivery.
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" onclick="prevFs(4)">← Back</button>
+            <button type="submit" class="btn-primary" id="submit-btn">Submit Request ✓</button>
+          </div>
+        </div>
+
+        <!-- ══════════════════
+             SUCCESS
+        ══════════════════ -->
+        <div class="fstep" id="fs-success">
+          <div class="success-wrap">
+            <div class="success-icon">🗺️</div>
+            <h2 class="success-title">Request Received!</h2>
+            <p class="success-text">
+              Thank you, <strong id="suc-name"></strong>. Your custom itinerary request for <strong id="suc-dest"></strong> is in the queue. Keith will have your personalized plan ready within <strong>48 hours</strong>, along with a secure payment link.
+            </p>
+            <div class="success-price-box">
+              <div class="sptotal" id="suc-total"></div>
+              <div class="spcredit" id="suc-credit"></div>
+            </div>
+            <p style="font-size:13px;color:#888;">Questions? Email <a href="mailto:kkeller@dreamvacations.com" style="color:#C9A84C;">kkeller@dreamvacations.com</a></p>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div><!-- end view-form -->
+
+<!-- Footer -->
+<div class="footer">
+  <div class="brand">Dream Vacations · Keith Keller</div>
+  <div><a href="mailto:kkeller@dreamvacations.com">kkeller@dreamvacations.com</a> &nbsp;·&nbsp; <span class="bbb" style="font-size:9px;">BBB A+</span></div>
+  <div class="legal">© 2026 Dream Vacations · Keith Keller. All rights reserved. Itinerary fee collected upon delivery. 50% booking credit valid 90 days from delivery. Cannot be combined with other promotions.</div>
+</div>
+
+<script>
+  // ── State ──
+  let selPkgName = null, basePkgAmt = 0, isGroup = false, groupAmt = 0, selInts = [];
+
+  // ── View nav ──
+  function showView(v) {
+    document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+    document.getElementById('view-' + v).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('nav-' + v).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (v === 'form') showFs(currentFs);
+  }
+
+  // ── Form steps ──
+  let currentFs = 0;
+  function showFs(n) {
+    document.querySelectorAll('.fstep').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.prog-step').forEach((p, i) => {
+      p.classList.remove('active', 'done');
+      if (i < n) p.classList.add('done');
+      else if (i === n) p.classList.add('active');
+    });
+    document.getElementById('fs-' + n).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    currentFs = n;
+  }
+
+  function nextFs(from) {
+    if (!validateFs(from)) return;
+    if (from === 3) buildSummary();
+    showFs(from + 1);
+  }
+  function prevFs(from) { showFs(from - 1); }
+
+  // ── Validation ──
+  function validateFs(step) {
+    let ok = true;
+    if (step === 0) {
+      const dest = document.getElementById('f-dest');
+      const dep  = document.getElementById('f-dep');
+      if (!dest.value.trim()) { showE('e-dest', dest); ok = false; } else hideE('e-dest', dest);
+      if (!dep.value)         { showE('e-dep',  dep);  ok = false; } else hideE('e-dep',  dep);
+      if (!selPkgName)        { document.getElementById('e-pkg').classList.add('show'); ok = false; }
+      else                    { document.getElementById('e-pkg').classList.remove('show'); }
+      const purpose = document.querySelector('input[name="_purpose"]:checked');
+      if (!purpose) { document.getElementById('e-purpose').classList.add('show'); ok = false; }
+      else          { document.getElementById('e-purpose').classList.remove('show'); document.getElementById('h-purpose').value = purpose.value; }
+    }
+    if (step === 2) {
+      const transport = document.querySelector('input[name="_transport"]:checked');
+      if (!transport) { document.getElementById('e-transport').classList.add('show'); ok = false; }
+      else            { document.getElementById('e-transport').classList.remove('show'); document.getElementById('h-transport').value = transport.value; }
+    }
+    if (step === 4) {
+      const name  = document.getElementById('f-name');
+      const email = document.getElementById('f-email');
+      if (!name.value.trim())  { showE('e-name',  name);  ok = false; } else hideE('e-name',  name);
+      if (!email.value.trim() || !email.value.includes('@')) { showE('e-email', email); ok = false; } else hideE('e-email', email);
+    }
+    return ok;
+  }
+  function showE(id, el) { document.getElementById(id).classList.add('show'); if(el) el.classList.add('err'); }
+  function hideE(id, el) { document.getElementById(id).classList.remove('show'); if(el) el.classList.remove('err'); }
+
+  // ── Radio highlight ──
+  document.querySelectorAll('.radio-opt input').forEach(r => {
+    r.addEventListener('change', function() {
+      const grid = this.closest('.radio-grid');
+      grid.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('selected'));
+      this.closest('.radio-opt').classList.add('selected');
+    });
+  });
+
+  // ── Package ──
+  function selPkg(name, price, amt, elId, cls) {
+    document.querySelectorAll('.pkg-opt').forEach(el => el.className = el.className.replace(/sel-\S+/g,'').trim());
+    document.getElementById(elId).classList.add(cls);
+    selPkgName = name + ' — ' + price;
+    basePkgAmt = amt;
+    document.getElementById('h-package').value = selPkgName;
+    document.getElementById('e-pkg').classList.remove('show');
+    updateTotal();
+  }
+
+  // ── Group ──
+  function toggleGroup() {
+    isGroup = !isGroup;
+    document.getElementById('grp-toggle').classList.toggle('on', isGroup);
+    document.getElementById('grp-sw').classList.toggle('on', isGroup);
+    document.getElementById('grp-fields').classList.toggle('show', isGroup);
+    if (!isGroup) {
+      groupAmt = 0;
+      document.getElementById('f-grpsize').value = '';
+      document.getElementById('grp-note').textContent = '';
+      updateTotal();
+    }
+  }
+  function updateGroupAddon() {
+    const n = parseInt(document.getElementById('f-grpsize').value) || 0;
+    groupAmt = n >= 20 ? 250 : n >= 10 ? 175 : n >= 5 ? 100 : 0;
+    const note = document.getElementById('grp-note');
+    if (n >= 5) {
+      note.textContent = 'Group add-on: +$' + groupAmt + (basePkgAmt ? '  ·  Total: $' + (basePkgAmt + groupAmt) : '');
+    } else if (n > 0) {
+      note.textContent = 'Group pricing applies to parties of 5 or more.';
+    } else { note.textContent = ''; }
+    document.getElementById('h-group-addon').value = groupAmt > 0 ? '+$' + groupAmt : 'None';
+    updateTotal();
+  }
+  function updateTotal() {
+    const t = basePkgAmt + groupAmt;
+    document.getElementById('h-total').value = t > 0 ? '$' + t : '';
+  }
+
+  // ── Children ages ──
+  function toggleChildAges() {
+    const v = document.getElementById('f-children').value;
+    document.getElementById('child-ages').classList.toggle('show', v && v !== 'None');
+  }
+
+  // ── Interests ──
+  function toggleInt(el) {
+    el.classList.toggle('selected');
+    selInts = Array.from(document.querySelectorAll('.int-tag.selected')).map(t => t.textContent);
+    document.getElementById('h-interests').value = selInts.join(', ');
+  }
+
+  // ── Summary ──
+  function buildSummary() {
+    const dest   = document.getElementById('f-dest').value;
+    const dep    = document.getElementById('f-dep').value;
+    const ret    = document.getElementById('f-ret').value;
+    const total  = basePkgAmt + groupAmt;
+    const credit = Math.floor(total / 2);
+    document.getElementById('s-dest').textContent  = dest || '—';
+    document.getElementById('s-dates').textContent = dep ? dep + (ret ? ' → ' + ret : '') : '—';
+    document.getElementById('s-pkg').textContent   = selPkgName
+      ? selPkgName + (groupAmt > 0 ? ' + Group Add-on (+$' + groupAmt + ')' : '')
+      : '—';
+    document.getElementById('s-total').textContent  = total > 0 ? '$' + total : '—';
+    document.getElementById('s-credit').textContent = total > 0 ? '50% booking credit: $' + credit + ' if booked with us' : '';
+  }
+
+  // ── FAQ ──
+  function toggleFaq(el) {
+    const ans  = el.nextElementSibling;
+    const icon = el.querySelector('.faq-icon');
+    const open = ans.classList.contains('open');
+    ans.classList.toggle('open', !open);
+    icon.textContent = open ? '+' : '−';
+  }
+
+  // ── Submit ──
+  document.getElementById('itinerary-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!validateFs(4)) return;
+    const btn = document.getElementById('submit-btn');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+    try {
+      const res = await fetch(this.action, {
+        method: 'POST',
+        body: new FormData(this),
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        const name   = document.getElementById('f-name').value;
+        const dest   = document.getElementById('f-dest').value;
+        const total  = basePkgAmt + groupAmt;
+        const credit = Math.floor(total / 2);
+        document.getElementById('suc-name').textContent   = name;
+        document.getElementById('suc-dest').textContent   = dest;
+        document.getElementById('suc-total').textContent  = total > 0 ? '$' + total : '';
+        document.getElementById('suc-credit').textContent = total > 0 ? '50% booking credit: $' + credit + ' if booked within 90 days' : '';
+        document.querySelectorAll('.fstep').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.prog-step').forEach(p => { p.classList.remove('active'); p.classList.add('done'); });
+        document.getElementById('fs-success').classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        btn.textContent = 'Submit Request ✓';
+        btn.disabled = false;
+        alert('Something went wrong. Please email kkeller@dreamvacations.com directly.');
+      }
+    } catch(err) {
+      btn.textContent = 'Submit Request ✓';
+      btn.disabled = false;
+      alert('Connection error. Please email kkeller@dreamvacations.com directly.');
+    }
+  });
+</script>
+</body>
+</html>
